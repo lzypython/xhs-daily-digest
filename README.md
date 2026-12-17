@@ -6,7 +6,7 @@
 
 一个把小红书收藏整理到 Notion 的 Codex Skill。给长视频标出值得看的片段，给实用工具留下能直接打开的链接。
 
-[下载 Skill 安装包](https://github.com/lzypython/xhs-daily-digest/raw/refs/heads/main/downloads/xhs-daily-digest.zip) · [看实际效果](#实际效果) · [快速开始](#快速开始) · [工作原理](#工作原理)
+[下载 Skill 安装包](https://github.com/lzypython/xhs-daily-digest/raw/refs/heads/main/downloads/xhs-daily-digest.zip) · [看实际效果](#实际效果) · [用 Codex 安装](#快速开始) · [每两天自动同步](#定时同步) · [工作原理](#工作原理)
 
 </div>
 
@@ -51,37 +51,67 @@
 
 ## 快速开始
 
-准备好 **Python 3.9+**、已登录小红书的浏览器，以及能控制独立标签组、读取图像的 Codex 环境。同步到 Notion 时再连接你自己的可写工作区。Python 脚本只用标准库。
-
-**1. 安装 Skill**
-
-[下载 xhs-daily-digest.zip](https://github.com/lzypython/xhs-daily-digest/raw/refs/heads/main/downloads/xhs-daily-digest.zip)，把解压出来的 `xhs-daily-digest` 文件夹放到 `~/.codex/skills/` 下。确认路径是 `~/.codex/skills/xhs-daily-digest/SKILL.md`，然后打开新会话。
-
-也可以直接把下面这句话发给 Codex。
+### 1. 把这句话发给 Codex
 
 ```text
-请从 https://github.com/lzypython/xhs-daily-digest 安装 skills/xhs-daily-digest 这个 Skill。
+帮我安装一下这个 Skill：https://github.com/lzypython/xhs-daily-digest/tree/main/skills/xhs-daily-digest
 ```
 
-**2. 先试 3 条**
+链接直接指向 Skill 目录。装好后，在 Codex 里输入 `$xhs-daily-digest` 就能指定它。如果暂时找不到，重启 Codex 再试。
+
+<details>
+<summary>想手动安装，或者 Codex 没识别出仓库？</summary>
+
+也可以明确指定安装工具和目录。
 
 ```text
-使用 $xhs-daily-digest 预览我最近 3 条小红书收藏。
-告诉我最值得看的是哪一条、为什么。先不写 Notion，也不改变同步进度。
+请用 $skill-installer 安装 GitHub 仓库 lzypython/xhs-daily-digest 里的 skills/xhs-daily-digest 目录。
 ```
 
-**3. 生成自己的 Notion 收藏库**
+或[下载安装包](https://github.com/lzypython/xhs-daily-digest/raw/refs/heads/main/downloads/xhs-daily-digest.zip)，把解压出的 `xhs-daily-digest` 文件夹放进用户级技能目录，检查 `~/.agents/skills/xhs-daily-digest/SKILL.md` 是否存在。已有同名技能时，只更新原来的安装位置，避免安装两份。参阅 [Codex Skills 文档](https://developers.openai.com/codex/skills/)。
+
+</details>
+
+### 2. 第一次用，先试 3 条
+
+在浏览器里登录自己的小红书账号，确认 Codex 能使用独立浏览器标签组和视觉模型。本地需要 Python 3.9+，无需额外安装 Python 依赖。下面这句只预览，不需要连接 Notion。
 
 ```text
-使用 $xhs-daily-digest 整理最近 20 条收藏，写到我的私人 Notion。
-建好「待看精选」「全部收藏」「实用工具」三个视图，核实视频时长，给工具名加直达链接。
+用 $xhs-daily-digest 帮我看看最近 3 条小红书收藏。我今天只有 10 分钟，
+先看哪一条？从哪里开始看？先只预览，不写 Notion。
 ```
 
-**以后只要说一句**
+### 3. 把收藏整理进 Notion
 
-> 用 $xhs-daily-digest 同步新增收藏。今天只有 10 分钟，帮我挑一条。
+在 Codex 中连接自己的 Notion，确保目标位置可写。首次同步可以这样说。
 
-也可以在支持定时任务的宿主里设置每天早上运行。安装后默认手动触发，定时运行需要能访问同一份本地记录和已登录的浏览器。
+```text
+用 $xhs-daily-digest 把我最近 20 条小红书收藏整理到我的私人 Notion。
+建好待看精选、全部收藏和实用工具三个视图。标明视频时长，工具名直接链接到官网或 GitHub。
+```
+
+第一次同步完成后，Skill 会记住这个账号对应的收藏库。以后在同一对话里可以直接说「帮我同步一下新增收藏」。新对话里加上 `$xhs-daily-digest`，能明确指定要用的技能。
+
+## 定时同步
+
+**想每两天自动更新 Notion？** 完成上面的首次同步后，把下面这句发到支持定时任务的 Codex 对话里。
+
+```text
+帮我每两天检查一下我的收藏情况。
+```
+
+这句话默认会让 Codex **每隔两天同步一次新增的小红书收藏到已绑定的 Notion**。不指定时间时，默认用你所在时区的上午 9 点。每次会补上次未完成的记录、核实视频时长、更新工具链接，并在对话里告诉你最值得看的内容。没有新增时不会建空日报。
+
+| 想怎么用 | 可以直接对 Codex 说 |
+| --- | --- |
+| 新对话里指定技能和时间 | 用 $xhs-daily-digest 每两天早上 8 点检查我的小红书收藏。 |
+| 改已有任务的时间 | 把小红书收藏同步改到每周日晚上 8 点。 |
+| 只汇报 | 每两天检查我的小红书收藏，只在对话里汇报，不写 Notion。 |
+| 暂停或恢复 | 暂停小红书收藏同步。 / 恢复小红书收藏同步。 |
+
+**怎样知道已经设好？** 查看 Codex 返回的任务状态、执行频率和下次运行时间。安装 Skill 本身不会开启定时任务。首次还没有绑定收藏库时，请先完成一次手动同步。
+
+定时触发由 [Codex 定时任务](https://developers.openai.com/codex/app/automations/) 提供。这个工作流依赖本机浏览器和本地记录，运行时请保持设备唤醒、桌面应用运行、小红书已登录、Notion 连接可用。登录失效或出现验证码时会暂停相关步骤，恢复后可以说「继续同步上次没完成的收藏」。
 
 ## 工作原理
 

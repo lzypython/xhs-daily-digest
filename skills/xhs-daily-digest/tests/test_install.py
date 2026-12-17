@@ -124,3 +124,16 @@ class FreshInstall(unittest.TestCase):
         self.assertEqual(self.cli("status")["anchors"],[old["id"]])
         self.assertEqual(self.cli("scan",[new,old])["added"],[new["id"]])
         self.assertEqual(self.cli("scan",[new,old])["count"],0)
+
+    def test_scheduled_sync_after_manual_import(self):
+        def cards(n):
+            return [dict(id=uid()[:24],kind="图文",title="示例") for _ in range(n)]
+        old, new = cards(20), cards(8)
+        self.cli("add", old)
+        self.assertEqual(self.cli("status")["anchors"], [])
+        self.cli("baseline", [r["id"] for r in old[:5]])
+        self.assertTrue(self.cli("scan", new[:5])["need_more"])
+        result = self.cli("scan", new + old[:5])
+        self.assertEqual(result["added"], [r["id"] for r in new])
+        self.assertEqual(self.cli("scan", new + old[:5])["added"], [])
+        self.assertEqual(self.cli("status")["counts"], {"pending": 28})
