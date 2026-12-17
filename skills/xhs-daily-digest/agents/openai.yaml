@@ -1,0 +1,4 @@
+interface:
+  display_name: "小红书收藏精选"
+  short_description: "整理小红书收藏到 Notion，核实视频时长，提炼回看片段，给工具名加直达链接"
+  default_prompt: "使用 $xhs-daily-digest 整理我的新增小红书收藏，优先用点点分析，必要时改用视觉模型，把值得看的内容同步到我的 Notion。"
